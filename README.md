@@ -1,66 +1,482 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# FOMO Fullstack Engineer Assessment
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel 11 solution for:
 
-## About Laravel
+1. An online store API that safely handles concurrent flash-sale orders.
+2. A command-line hidden item game that finds probable item coordinates inside a grid.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Technology
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- PHP 8.2
+- Laravel 11
+- MariaDB / MySQL
+- PHPUnit
+- Laravel HTTP Client
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+---
 
-## Learning Laravel
+# Requirements
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- PHP 8.2 or later
+- Composer
+- MySQL or MariaDB
+- PHP cURL extension
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Check the environment:
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+php -v
+composer --version
+php -m
+```
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+# Installation
 
-### Premium Partners
+Clone the repository:
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+```bash
+git clone https://github.com/arulzkash/fomo-assessment.git
+cd fomo-assessment
+```
 
-## Contributing
+Install dependencies:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer install
+```
 
-## Code of Conduct
+Create the environment file:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Windows:
 
-## Security Vulnerabilities
+```bat
+copy .env.example .env
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Linux or macOS:
 
-## License
+```bash
+cp .env.example .env
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Generate the application key:
+
+```bash
+php artisan key:generate
+```
+
+Create a MySQL or MariaDB database:
+
+```sql
+CREATE DATABASE fomo_assessment;
+```
+
+Configure the database inside `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=fomo_assessment
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
+Run migrations and seed sample products:
+
+```bash
+php artisan migrate
+php artisan db:seed
+```
+
+---
+
+# Task 1: Online Store API
+
+## Database Structure
+
+The online store uses three primary tables:
+
+### Products
+
+Stores product information and its current inventory.
+
+```text
+products
+- id
+- name
+- price
+- inventory
+- created_at
+- updated_at
+```
+
+### Orders
+
+Stores the order header and total amount.
+
+```text
+orders
+- id
+- total_amount
+- status
+- created_at
+- updated_at
+```
+
+### Order Items
+
+Stores every product purchased inside an order.
+
+```text
+order_items
+- id
+- order_id
+- product_id
+- quantity
+- unit_price
+- subtotal
+- created_at
+- updated_at
+```
+
+An order must contain at least one order item.
+
+---
+
+## Running the API
+
+Start the Laravel development server:
+
+```bash
+php artisan serve
+```
+
+The API will normally be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+---
+
+## Create an Order
+
+```http
+POST /api/orders
+```
+
+Example request:
+
+```json
+{
+  "items": [
+    {
+      "product_id": 1,
+      "quantity": 2
+    }
+  ]
+}
+```
+
+Example cURL command on Windows:
+
+```bat
+curl.exe -X POST http://127.0.0.1:8000/api/orders ^
+  -H "Accept: application/json" ^
+  -H "Content-Type: application/json" ^
+  -d "{\"items\":[{\"product_id\":1,\"quantity\":2}]}"
+```
+
+Example successful response:
+
+```json
+{
+  "message": "Order created successfully.",
+  "data": {
+    "id": 1,
+    "total_amount": "200000.00",
+    "status": "confirmed",
+    "items": [
+      {
+        "product_id": 1,
+        "quantity": 2,
+        "unit_price": "100000.00",
+        "subtotal": "200000.00"
+      }
+    ]
+  }
+}
+```
+
+Success response:
+
+```text
+201 Created
+```
+
+Validation failure:
+
+```text
+422 Unprocessable Entity
+```
+
+---
+
+## Retrieve Product Inventory
+
+```http
+GET /api/products/{product}
+```
+
+Example:
+
+```bash
+curl http://127.0.0.1:8000/api/products/1
+```
+
+This endpoint can be used to verify the remaining inventory after orders are created.
+
+---
+
+# Race Condition Protection
+
+A flash sale may cause several requests to read and update the same product inventory simultaneously.
+
+A vulnerable implementation could behave like this:
+
+```text
+Inventory = 1
+
+Request A reads inventory = 1
+Request B reads inventory = 1
+Request A creates an order
+Request B creates an order
+```
+
+Both requests believe inventory is available because they read the same old value.
+
+The solution uses:
+
+- A database transaction.
+- A pessimistic row lock using `lockForUpdate()`.
+- Inventory validation after the row has been locked.
+- A consistent product locking order to reduce deadlock risk.
+- Transaction retries when a deadlock occurs.
+
+Simplified order flow:
+
+```text
+Validate request
+→ begin transaction
+→ lock requested product rows
+→ read the latest inventory
+→ validate inventory
+→ create order
+→ decrement inventory
+→ create order items
+→ commit transaction
+```
+
+While one transaction holds the product row lock, another transaction requesting the same product must wait.
+
+After the first transaction commits, the next request reads the latest inventory value. This prevents overselling and ensures inventory never becomes negative.
+
+The transaction also guarantees atomicity. If creating an order item fails, the order creation and inventory change are rolled back together.
+
+---
+
+# Flash Sale Functional Test
+
+The race-condition test creates a product with five available units and sends ten purchase requests concurrently.
+
+Expected result:
+
+```text
+10 concurrent requests
+5 available units
+
+5 requests return 201
+5 requests return 422
+5 orders are created
+final inventory is 0
+inventory never becomes negative
+```
+
+Start the API server in the first terminal:
+
+```bash
+php artisan serve
+```
+
+Run the test in another terminal:
+
+```bash
+php artisan test --filter=FlashSaleRaceConditionTest
+```
+
+The test uses Laravel's `Http::pool()` to dispatch requests concurrently.
+
+The default test URL is:
+
+```text
+http://127.0.0.1:8000
+```
+
+A different server URL can be configured inside `.env`:
+
+```env
+RACE_TEST_BASE_URL=http://127.0.0.1:8000
+```
+
+For a stronger concurrency simulation, the application may also be served through Apache, Nginx, or another server capable of processing multiple requests simultaneously.
+
+---
+
+# Task 2: Hidden Item
+
+Run the command:
+
+```bash
+php artisan hidden-item
+```
+
+The grid uses:
+
+```text
+# = obstacle
+. = clear path
+X = player starting position
+$ = probable item position
+```
+
+Grid:
+
+```text
+########
+#......#
+#.###..#
+#...#.##
+#X#....#
+########
+```
+
+The player must move in this exact order:
+
+```text
+North A step(s)
+→ East B step(s)
+→ South C step(s)
+```
+
+## Assumptions
+
+Because the assessment does not provide specific values for `A`, `B`, and `C`, the program uses these assumptions:
+
+- `A`, `B`, and `C` are variable step counts.
+- Each step count must be at least one.
+- Every valid combination is evaluated.
+- A movement cannot cross an obstacle.
+- A movement cannot leave the grid.
+- The final coordinate of every valid route is considered a probable hidden-item location.
+- Coordinates displayed to the user start from `1`.
+
+The algorithm does not hardcode the resulting coordinates.
+
+It dynamically:
+
+```text
+finds every reachable position to the north
+→ from each north position, finds every reachable east position
+→ from each east position, finds every reachable south position
+→ stores every unique final coordinate
+```
+
+Expected probable coordinates:
+
+```text
+(3, 6)
+(3, 7)
+(4, 6)
+(5, 4)
+(5, 6)
+```
+
+Expected marked grid:
+
+```text
+########
+#......#
+#.###$$#
+#...#$##
+#X#$.$.#
+########
+```
+
+---
+
+# Running Tests
+
+Start the API before running the complete test suite because the race-condition test performs real HTTP requests:
+
+```bash
+php artisan serve
+```
+
+In another terminal:
+
+```bash
+php artisan test
+```
+
+Expected assessment tests:
+
+```text
+FlashSaleRaceConditionTest
+HiddenItemCommandTest
+```
+
+---
+
+# HTTP Response Codes
+
+| Status | Meaning |
+|---|---|
+| `200` | Resource retrieved successfully |
+| `201` | Order created successfully |
+| `404` | Resource not found |
+| `422` | Invalid request or insufficient inventory |
+
+---
+
+# Important Design Decisions
+
+## Decimal Prices
+
+Prices use decimal database columns rather than floating-point columns to reduce currency precision issues.
+
+## Historical Unit Price
+
+`unit_price` is copied into `order_items`. This preserves the product price at the time of purchase even if the current product price changes later.
+
+## Unsigned Inventory
+
+The inventory column is unsigned as an additional database-level safeguard against negative values.
+
+This safeguard complements transaction locking but does not replace it.
+
+## Unique Products per Request
+
+A product may only appear once inside one order request. The `distinct` validation rule prevents duplicated product entries and simplifies inventory calculation.
+
+## Consistent Locking Order
+
+Products are locked in ascending ID order. When multiple transactions purchase several products, consistent locking order helps reduce deadlock risk.
+
+---
+
+# License
+
+This repository was created for the PT FOMO Inovasi Teknologi Fullstack Engineer assessment.
