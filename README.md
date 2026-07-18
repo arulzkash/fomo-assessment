@@ -1,6 +1,6 @@
 # FOMO Fullstack Engineer Assessment
 
-A Laravel 11 solution for:
+A Laravel 12 solution for:
 
 1. An online store API that safely handles concurrent flash-sale orders.
 2. A command-line hidden item game that finds probable item coordinates inside a grid.
@@ -8,7 +8,7 @@ A Laravel 11 solution for:
 ## Technology
 
 - PHP 8.2
-- Laravel 11
+- Laravel 12
 - MariaDB / MySQL
 - PHPUnit
 - Laravel HTTP Client
@@ -434,10 +434,32 @@ php artisan test
 Expected assessment tests:
 
 ```text
+HiddenItemFinderTest
 FlashSaleRaceConditionTest
 HiddenItemCommandTest
 ```
 
+The current test suite contains five test cases covering:
+
+- Concurrent flash-sale order requests.
+- Prevention of negative inventory.
+- Hidden item command output.
+- Exact probable coordinate results and marked grid.
+- Validation when the player starting position is missing.
+
+## Security Audit
+
+Run Composer's dependency security audit:
+
+```bash
+composer audit
+```
+
+Expected result:
+
+```text
+No security vulnerability advisories found.
+```
 ---
 
 # HTTP Response Codes
