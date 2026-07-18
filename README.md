@@ -499,6 +499,40 @@ Products are locked in ascending ID order. When multiple transactions purchase s
 
 ---
 
+## Public API
+
+Base URL:
+
+```text
+https://fomo-assessment-production.up.railway.app
+```
+
+Available endpoints:
+
+```text
+GET  /api/products/{product}
+POST /api/orders
+```
+
+Example product request:
+
+```bash
+curl https://fomo-assessment-production.up.railway.app/api/products/1
+```
+
+Example order request:
+
+```bash
+curl -X POST https://fomo-assessment-production.up.railway.app/api/orders \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"items":[{"product_id":1,"quantity":1}]}'
+```
+
+The public deployment is intended as a live API demonstration. The concurrent race-condition behavior is verified by the functional test included in this repository.
+
+---
+
 # License
 
 This repository was created for the PT FOMO Inovasi Teknologi Fullstack Engineer assessment.
