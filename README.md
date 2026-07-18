@@ -143,6 +143,7 @@ order_items
 ```
 
 An order must contain at least one order item.
+For this assessment, the product's stored price represents the active flash-sale price. A separate discount-rule engine is outside the required scope.
 
 ---
 
