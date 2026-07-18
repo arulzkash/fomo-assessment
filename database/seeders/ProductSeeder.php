@@ -14,7 +14,7 @@ class ProductSeeder extends Seeder
             [
                 'name' => 'Flash Sale Mechanical Keyboard',
                 'price' => 100000.00,
-                'inventory' => 10,
+                'inventory' => 100,
             ]
         );
 
