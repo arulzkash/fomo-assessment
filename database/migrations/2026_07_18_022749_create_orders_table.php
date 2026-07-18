@@ -13,6 +13,8 @@ return new class extends Migration
     {
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
+            $table->decimal('total_amount', 12, 2);
+            $table->string('status')->default('pending');
             $table->timestamps();
         });
     }
